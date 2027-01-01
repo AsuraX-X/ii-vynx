@@ -36,8 +36,8 @@ output_path = '~/.local/state/quickshell/user/generated/wallpaper/path.txt'
 [templates.spicetify_colors]
 input_path = '~/.config/matugen/templates/spicetify/color.ini'
 output_path = '~/.config/spicetify/Themes/ii/color.ini'
-# Only touch Spotify when the ii theme is active; picked up the next time Spotify starts
-post_hook = 'command -v spicetify >/dev/null && grep -qE "^current_theme *= *ii$" ~/.config/spicetify/config-xpui.ini && spicetify refresh >/dev/null 2>&1 &'
+# Refreshes Spotify's theme when ii is the active Spicetify theme (see the script)
+post_hook = '~/.config/matugen/templates/spicetify/refresh.sh'
 
 [templates.spicetify_css]
 input_path = '~/.config/matugen/templates/spicetify/user.css'
