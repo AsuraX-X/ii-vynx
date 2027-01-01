@@ -27,6 +27,10 @@ Singleton {
     property string cpuModel: "Unknown CPU"
     property string cpuFreq: "-- MHz"
     property string cpuTemp: "--°C"
+    property bool gpuAvailable: false
+    property real gpuUsage: 0 // Of the busier GPU on hybrid laptops
+    property string gpuName: "GPU"
+    property var previousGpuStats
 
     property string maxAvailableMemoryString: kbToGbString(ResourceUsage.memoryTotal)
     property string maxAvailableSwapString: kbToGbString(ResourceUsage.swapTotal)
@@ -185,8 +189,57 @@ Singleton {
         onTriggered: tempProc.running = true
     }
 
+    // GPU usage. Intel: 1 - RC6 (idle) residency over time, no root needed.
+    // NVIDIA: nvidia-smi, only while the card is awake so polling never wakes a sleeping dGPU.
+    // Prints "<rc6 ms> <now ms> <nvidia %> <nvidia name>", empty fields when unavailable.
+    Process {
+        id: gpuProc
+        command: ["bash", "-c", `
+            rc6=$(cat /sys/class/drm/card*/gt/gt0/rc6_residency_ms 2>/dev/null | head -1)
+            nv=; nvname=
+            for d in /sys/bus/pci/devices/*; do
+                [[ $(cat $d/vendor) == 0x10de && $(cat $d/class) == 0x03* && $(cat $d/power/runtime_status) == active ]] || continue
+                IFS=, read -r nv nvname < <(nvidia-smi --query-gpu=utilization.gpu,name --format=csv,noheader,nounits 2>/dev/null | head -1)
+                [[ $nv =~ ^[0-9]+$ ]] || { nv=; nvname=; } # nvidia-smi reports errors on stdout
+                break
+            done
+            echo "\${rc6:--} $(date +%s%3N) \${nv:--} \${nvname}"
+        `]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                const parts = text.trim().split(/\s+/);
+                if (parts.length < 3) return;
+                let intel = -1;
+                if (parts[0] !== "-") {
+                    const rc6 = Number(parts[0]), now = Number(parts[1]);
+                    if (root.previousGpuStats && now > root.previousGpuStats.now)
+                        intel = Math.max(0, Math.min(1, 1 - (rc6 - root.previousGpuStats.rc6) / (now - root.previousGpuStats.now)));
+                    root.previousGpuStats = { rc6, now };
+                }
+                const nvidia = parts[2] !== "-" ? Number(parts[2]) / 100 : -1;
+                if (intel < 0 && nvidia < 0) return;
+                root.gpuAvailable = true;
+                if (nvidia > intel) {
+                    root.gpuUsage = nvidia;
+                    root.gpuName = parts.slice(3).join(" ").replace(/^NVIDIA\s+/, "").replace(/\s*Laptop GPU$/, "") || "NVIDIA";
+                } else {
+                    root.gpuUsage = intel;
+                    root.gpuName = "Intel";
+                }
+            }
+        }
+    }
+
+    Timer {
+        interval: Config.options?.resources?.updateInterval ?? 3000
+        running: true
+        repeat: true
+        onTriggered: gpuProc.running = true
+    }
+
     Component.onCompleted: {
         diskProc.running = true
         tempProc.running = true
+        gpuProc.running = true
     }
 }
