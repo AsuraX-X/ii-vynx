@@ -54,8 +54,11 @@
     transition: opacity 0.4s ease-out !important;
 }
 
-/* Fallback headers that set a solid inline background-color instead */
-[data-testid="overscroll-background"],
-.T2XRKvkWneSSMSOCEo40 {
+/* Home glow: a block at the top of Home whose inline background-color follows the hovered
+   shortcut (Spotify darkens it with its own gradient on top). Found by structure, not class hash:
+   the coloured sibling of the block holding .main-home-content */
+.main-view-container__scroll-node-child main > div:has(.main-home-content) > div[style*="background-color"],
+[data-testid="overscroll-background"] {
     background-color: var(--spice-notification) !important;
+    transition: none !important;
 }
