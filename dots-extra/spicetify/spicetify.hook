@@ -1,0 +1,13 @@
+# Keeps Spicetify working across Spotify updates.
+# Install:  sudo install -Dm755 spicetify-reapply.sh /usr/local/bin/spicetify-reapply
+#           sudo install -Dm644 spicetify.hook /etc/pacman.d/hooks/spicetify.hook
+[Trigger]
+Operation = Install
+Operation = Upgrade
+Type = Package
+Target = spotify
+
+[Action]
+Description = Re-applying Spicetify to Spotify...
+When = PostTransaction
+Exec = /usr/local/bin/spicetify-reapply
