@@ -59,10 +59,44 @@ StyledPopup {
                     shapeColor: Appearance.colors.colPrimaryContainer
                     symbolColor: Appearance.colors.colOnPrimaryContainer
 
-                    resourceName: ResourceUsage.gpuName
-                    resourceValueText: `${Math.round(ResourceUsage.gpuUsage * 100)}%`
-                    resourcePercentage: ResourceUsage.gpuUsage
+                    // Intel iGPU in the main row, the NVIDIA dGPU below it on hybrid laptops
+                    readonly property bool mainIsNvidia: !ResourceUsage.intelGpuAvailable
+                    resourceName: mainIsNvidia ? ResourceUsage.nvidiaGpuName : "Intel"
+                    resourceValueText: mainIsNvidia && !ResourceUsage.nvidiaGpuAwake ? Translation.tr("Asleep")
+                        : `${Math.round((mainIsNvidia ? ResourceUsage.nvidiaGpuUsage : ResourceUsage.intelGpuUsage) * 100)}%`
+                    resourcePercentage: mainIsNvidia ? ResourceUsage.nvidiaGpuUsage : ResourceUsage.intelGpuUsage
                     highlightColor: Appearance.colors.colPrimary
+
+                    ColumnLayout {
+                        visible: ResourceUsage.intelGpuAvailable && ResourceUsage.nvidiaGpuPresent
+                        Layout.fillWidth: true
+                        Layout.topMargin: -12 // Match the spacing of the main row
+                        spacing: 6
+
+                        RowLayout {
+                            Layout.fillWidth: true
+                            StyledText {
+                                text: ResourceUsage.nvidiaGpuName
+                                font.pixelSize: Appearance.font.pixelSize.small
+                                color: Appearance.colors.colOnSurfaceVariant
+                            }
+                            Item { Layout.fillWidth: true }
+                            StyledText {
+                                text: ResourceUsage.nvidiaGpuAwake ? `${Math.round(ResourceUsage.nvidiaGpuUsage * 100)}%` : Translation.tr("Asleep")
+                                font.weight: Font.DemiBold
+                            }
+                        }
+
+                        StyledProgressBar {
+                            Layout.fillWidth: true
+                            value: root.active ? ResourceUsage.nvidiaGpuUsage : 0
+                            highlightColor: Appearance.colors.colPrimary
+
+                            Behavior on value {
+                                animation: Appearance.animation.elementMoveSlow.numberAnimation.createObject(this)
+                            }
+                        }
+                    }
                 }
             }
 
