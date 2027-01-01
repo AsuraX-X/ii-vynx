@@ -89,11 +89,13 @@ Scope {
                     reveal = shouldReveal
             }
 
-            // TODO: check for multi-monitor situations
+            // The workspace shown on this dock's monitor. An open special workspace covers the regular one,
+            // and special workspaces have no numeric id, so compare by name
             readonly property bool workspaceEmpty: {
-                const wsId = HyprlandData.activeWorkspace?.id ?? -1
-                if (wsId === -1) return true
-                return HyprlandData.hyprlandClientsForWorkspace(wsId).length === 0
+                const monitor = HyprlandData.monitors.find(m => m.name === dockRoot.screen?.name)
+                const wsName = monitor?.specialWorkspace?.name || monitor?.activeWorkspace?.name || HyprlandData.activeWorkspace?.name
+                if (!wsName) return true
+                return !HyprlandData.windowList.some(w => w.workspace?.name === wsName)
             }
 
             onWorkspaceEmptyChanged: updateReveal()
