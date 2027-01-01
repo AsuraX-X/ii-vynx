@@ -38,97 +38,64 @@ StyledPopup {
                 Layout.fillWidth: true
                 spacing: 8
 
-                ResourceCard {
-                    title: Translation.tr("RAM")
+                ResourceGauge {
+                    active: root.active
                     icon: "memory"
-                    shapeString: "Clover4Leaf"
-                    shapeColor: Appearance.colors.colSecondaryContainer
-                    symbolColor: Appearance.colors.colOnSecondaryContainer
-
-                    resourceName: Translation.tr("Used")
-                    resourceValueText: `${Math.round(ResourceUsage.memoryUsedPercentage * 100)}%`
-                    resourcePercentage: ResourceUsage.memoryUsedPercentage
+                    name: Translation.tr("RAM")
+                    valueText: `${Math.round(ResourceUsage.memoryUsedPercentage * 100)}%`
+                    percentage: ResourceUsage.memoryUsedPercentage
                     highlightColor: Appearance.colors.colSecondary
+                    trackColor: Appearance.colors.colSecondaryContainer
                 }
 
-                ResourceCard {
-                    visible: ResourceUsage.gpuAvailable
-                    title: Translation.tr("GPU")
-                    icon: "videogame_asset"
-                    shapeString: "Sunny"
-                    shapeColor: Appearance.colors.colPrimaryContainer
-                    symbolColor: Appearance.colors.colOnPrimaryContainer
-
-                    // Intel iGPU in the main row, the NVIDIA dGPU below it on hybrid laptops
-                    readonly property bool mainIsNvidia: !ResourceUsage.intelGpuAvailable
-                    resourceName: mainIsNvidia ? ResourceUsage.nvidiaGpuName : "Intel"
-                    resourceValueText: mainIsNvidia && !ResourceUsage.nvidiaGpuAwake ? Translation.tr("Asleep")
-                        : `${Math.round((mainIsNvidia ? ResourceUsage.nvidiaGpuUsage : ResourceUsage.intelGpuUsage) * 100)}%`
-                    resourcePercentage: mainIsNvidia ? ResourceUsage.nvidiaGpuUsage : ResourceUsage.intelGpuUsage
+                ResourceGauge {
+                    visible: Config.options.bar.tooltips.showSwap
+                    active: root.active
+                    icon: "swap_horiz"
+                    name: Translation.tr("Swap")
+                    valueText: `${Math.round(ResourceUsage.swapUsedPercentage * 100)}%`
+                    percentage: ResourceUsage.swapUsedPercentage
                     highlightColor: Appearance.colors.colPrimary
+                    trackColor: Appearance.colors.colPrimaryContainer
+                }
 
-                    ColumnLayout {
-                        visible: ResourceUsage.intelGpuAvailable && ResourceUsage.nvidiaGpuPresent
-                        Layout.fillWidth: true
-                        Layout.topMargin: -12 // Match the spacing of the main row
-                        spacing: 6
-
-                        RowLayout {
-                            Layout.fillWidth: true
-                            StyledText {
-                                text: ResourceUsage.nvidiaGpuName
-                                font.pixelSize: Appearance.font.pixelSize.small
-                                color: Appearance.colors.colOnSurfaceVariant
-                            }
-                            Item { Layout.fillWidth: true }
-                            StyledText {
-                                text: ResourceUsage.nvidiaGpuAwake ? `${Math.round(ResourceUsage.nvidiaGpuUsage * 100)}%` : Translation.tr("Asleep")
-                                font.weight: Font.DemiBold
-                            }
-                        }
-
-                        StyledProgressBar {
-                            Layout.fillWidth: true
-                            value: root.active ? ResourceUsage.nvidiaGpuUsage : 0
-                            highlightColor: Appearance.colors.colPrimary
-
-                            Behavior on value {
-                                animation: Appearance.animation.elementMoveSlow.numberAnimation.createObject(this)
-                            }
-                        }
-                    }
+                ResourceGauge {
+                    active: root.active
+                    icon: "hard_drive"
+                    name: `${root.formatGB(ResourceUsage.diskUsed).split(" ")[0]} / ${root.formatGB(ResourceUsage.diskTotal)}`
+                    valueText: `${Math.round(ResourceUsage.diskUsedPercentage * 100)}%`
+                    percentage: ResourceUsage.diskUsedPercentage
+                    highlightColor: Appearance.colors.colTertiary
+                    trackColor: Appearance.colors.colTertiaryContainer
                 }
             }
 
             RowLayout {
+                visible: ResourceUsage.gpuAvailable
                 Layout.fillWidth: true
                 spacing: 8
 
-                ResourceCard {
-                    title: Translation.tr("Storage")
-                    icon: "hard_drive"
-                    shapeString: "Cookie9Sided"
-                    shapeColor: Appearance.colors.colTertiaryContainer
-                    symbolColor: Appearance.colors.colOnTertiaryContainer
-
-                    resourceName: Translation.tr("Disk")
-                    resourceValueText: `${root.formatGB(ResourceUsage.diskUsed).split(" ")[0]} / ${root.formatGB(ResourceUsage.diskTotal)}`
-                    resourcePercentage: ResourceUsage.diskUsedPercentage
-                    highlightColor: Appearance.colors.colTertiary
+                ResourceGauge {
+                    visible: ResourceUsage.intelGpuAvailable
+                    active: root.active
+                    icon: "videogame_asset"
+                    name: "Intel"
+                    valueText: `${Math.round(ResourceUsage.intelGpuUsage * 100)}%`
+                    percentage: ResourceUsage.intelGpuUsage
+                    highlightColor: Appearance.colors.colPrimary
+                    trackColor: Appearance.colors.colPrimaryContainer
                 }
 
-                ResourceCard {
-                    visible: Config.options.bar.tooltips.showSwap
-                    title: Translation.tr("Swap")
-                    icon: "swap_horiz"
-                    shapeString: "Ghostish"
-                    shapeColor: Appearance.colors.colSecondaryContainer
-                    symbolColor: Appearance.colors.colOnSecondaryContainer
-
-                    resourceName: Translation.tr("Used")
-                    resourceValueText: `${Math.round(ResourceUsage.swapUsedPercentage * 100)}%`
-                    resourcePercentage: ResourceUsage.swapUsedPercentage
+                ResourceGauge {
+                    visible: ResourceUsage.nvidiaGpuPresent
+                    active: root.active
+                    icon: "videogame_asset"
+                    name: ResourceUsage.nvidiaGpuName
+                    // Not polled while asleep, so polling never wakes the dGPU
+                    valueText: ResourceUsage.nvidiaGpuAwake ? `${Math.round(ResourceUsage.nvidiaGpuUsage * 100)}%` : Translation.tr("Asleep")
+                    percentage: ResourceUsage.nvidiaGpuUsage
                     highlightColor: Appearance.colors.colSecondary
+                    trackColor: Appearance.colors.colSecondaryContainer
                 }
             }
         }
