@@ -12,3 +12,47 @@
 .Root__now-playing-bar {
     border-radius: 12px;
 }
+
+/* Spotify's green accent (play buttons, toggles, "added" checks) -> the shell's primary colour.
+   The bright-accent set is what Spotify uses for filled play buttons and their hover/press states */
+.encore-dark-theme .encore-bright-accent-set,
+.encore-light-theme .encore-bright-accent-set {
+    --background-base: var(--spice-button) !important;
+    --background-highlight: var(--spice-button-active) !important;
+    --background-press: var(--spice-button-active) !important;
+    --background-elevated-base: var(--spice-button-active) !important;
+    --background-elevated-highlight: var(--spice-button-active) !important;
+    --background-elevated-press: var(--spice-button-active) !important;
+    --background-tinted-base: var(--spice-button) !important;
+    --background-tinted-highlight: var(--spice-button) !important;
+    --background-tinted-press: var(--spice-button) !important;
+    --text-base: var(--spice-on-button) !important;
+    --essential-base: var(--spice-on-button) !important;
+    --decorative-subdued: var(--spice-button-active) !important;
+}
+
+.encore-dark-theme,
+.encore-light-theme,
+.encore-dark-theme .encore-base-set,
+.encore-light-theme .encore-base-set {
+    --essential-bright-accent: var(--spice-button) !important;
+    --text-bright-accent: var(--spice-button) !important;
+    --essential-positive: var(--spice-button) !important;
+    --text-positive: var(--spice-button) !important;
+}
+
+/* Home header: Spotify tints it with the colour of whichever playlist you hover.
+   Keep it one static shell colour instead. (Class names are Spotify build hashes; they may change
+   with a Spotify update, then this falls back to Spotify's behaviour.) */
+.rRzDzkFoPB1jsHaUjsDT {
+    --color-from: rgba(var(--spice-rgb-notification), 0.7) !important;
+    transition: none !important;
+}
+
+.rRzDzkFoPB1jsHaUjsDT[data-seamless-gradient] {
+    --color-from: rgba(var(--spice-rgb-notification), 0.2) !important;
+}
+
+.T2XRKvkWneSSMSOCEo40 {
+    background-color: var(--spice-notification) !important;
+}
