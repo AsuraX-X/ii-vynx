@@ -35,11 +35,17 @@ StyledPopup {
                 return Translation.tr("Discharging:") + ` ${Battery.energyRate.toFixed(2)}W`;
             }
         }
-        subtitle: { 
-            Battery.isCharging ? Translation.tr("Time to full:") + ` ${formatTime(Battery.timeToFull)}` : Translation.tr("Time to empty:") + ` ${formatTime(Battery.timeToEmpty)}`;
+        subtitle: {
+            const charge = `${Math.round(Battery.percentage * 100)}%`;
+            if (Battery.chargeState == 4 || Battery.chargeState == 5) // Fully charged / pending charge: on AC, no estimate
+                return charge + " · " + Translation.tr("Plugged in");
+            if (Battery.isCharging)
+                return Battery.timeToFull > 0 ? Translation.tr("Time to full:") + ` ${formatTime(Battery.timeToFull)}` : charge;
+            return Battery.timeToEmpty > 0 ? Translation.tr("Time to empty:") + ` ${formatTime(Battery.timeToEmpty)}` : charge;
         }
 
-        pillText: `${(Battery.health).toFixed(1)}%`
-        pillIcon: "battery_android_full"
+        // Battery health: current full capacity vs. design capacity
+        pillText: Translation.tr("Health:") + ` ${(Battery.health).toFixed(1)}%`
+        pillIcon: "health_and_safety"
     }
 }
