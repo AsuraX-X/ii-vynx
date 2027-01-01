@@ -19,4 +19,4 @@ if [[ -z "$image" || ! -f "$image" ]]; then
     exit 0
 fi
 
-exec "$SCRIPT_DIR/switchwall.sh" --image "$image"
+SKWD_SYNC=1 exec "$SCRIPT_DIR/switchwall.sh" --image "$image"

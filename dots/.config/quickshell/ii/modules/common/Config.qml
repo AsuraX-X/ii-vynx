@@ -196,6 +196,11 @@ Singleton {
             property JsonObject background: JsonObject {
                 property bool enable: true // if someone wants to use an external wallpaper manager, note that its not fully tested but it should just disable background.qml from being loaded
                 property bool externalWallpaper: false // Let an external wallpaper engine (e.g. skwd-wall) draw the wallpaper. Widgets stay, and the wallpaper image is still shown blurred on the lock screen
+                property JsonObject externalWallpaperCommands: JsonObject { // Used when externalWallpaper is on. apply gets the image path appended
+                    property string open: "skwd-wall-v2"
+                    property string random: "skwd-helm random"
+                    property string apply: "skwd-helm apply"
+                }
                 property JsonObject widgets: JsonObject {
                     property JsonObject clock: JsonObject {
                         property bool enable: true

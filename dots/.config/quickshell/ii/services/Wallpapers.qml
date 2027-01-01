@@ -90,6 +90,10 @@ Singleton {
     }
 
     function randomFromCurrentFolder(darkMode = Appearance.m3colors.darkmode) {
+        if (Config.options.background.externalWallpaper) {
+            Quickshell.execDetached(["bash", "-c", Config.options.background.externalWallpaperCommands.random]);
+            return;
+        }
         if (folderModel.count === 0) return;
         const randomIndex = Math.floor(Math.random() * folderModel.count);
         const filePath = folderModel.get(randomIndex, "filePath");

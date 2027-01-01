@@ -63,6 +63,10 @@ Scope {
     }
 
     function toggleWallpaperSelector() {
+        if (Config.options.background.externalWallpaper) {
+            Quickshell.execDetached(["bash", "-c", Config.options.background.externalWallpaperCommands.open]);
+            return;
+        }
         if (Config.options.wallpaperSelector.useSystemFileDialog) {
             Wallpapers.openFallbackPicker(Appearance.m3colors.darkmode);
             return;

@@ -245,6 +245,16 @@ switch() {
             exit 0
         fi
 
+        # An external engine draws the wallpaper: hand new picks to it. It calls back through
+        # skwd-sync.sh (SKWD_SYNC=1) for colours. Re-applying the current path is a colour refresh.
+        if [[ -z "$SKWD_SYNC" && -z "$noswitch_flag" ]] \
+            && [[ "$(jq -r '.background.externalWallpaper // false' "$SHELL_CONFIG_FILE")" == "true" ]] \
+            && [[ "$imgpath" != "$(jq -r '.background.wallpaperPath' "$SHELL_CONFIG_FILE")" ]]; then
+            apply_cmd=$(jq -r '.background.externalWallpaperCommands.apply // "skwd-helm apply"' "$SHELL_CONFIG_FILE")
+            $apply_cmd "$imgpath"
+            exit $?
+        fi
+
         check_and_prompt_upscale "$imgpath" &
         kill_existing_mpvpaper
 
