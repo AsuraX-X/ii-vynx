@@ -41,20 +41,21 @@
     --text-positive: var(--spice-button) !important;
 }
 
-/* Home header glow: Spotify tints it with the colour of whichever item you hover, by setting
-   --background-base-* on the glow element's inline style. A stylesheet !important beats inline
-   values, so pin them to one shell colour while Home is showing. Uses only stable Spotify names
-   (Root__main-view, main-home-content), so it survives Spotify's class-name changes */
-.Root__main-view:has(.main-home-content) [style*="--background-base-"] {
+/* Cover-art glows: Spotify tints the home header, top bar, chips row and playlist/album headers
+   with a colour from the hovered or shown artwork, by setting --background-base(-*) in the
+   element's inline style. A stylesheet !important beats inline values, so pin them all to one
+   shell colour. Matches the inline style, not Spotify's hashed class names, so it survives updates */
+[style*="--background-base"] {
     --background-base: var(--spice-notification) !important;
     --background-base-70: rgba(var(--spice-rgb-notification), 0.7) !important;
     --background-base-20: rgba(var(--spice-rgb-notification), 0.2) !important;
     --background-base-min-contrast: rgba(var(--spice-rgb-notification), 0.7) !important;
     --background-base-high-contrast: rgba(var(--spice-rgb-notification), 0.7) !important;
-    transition: none !important;
+    transition: opacity 0.4s ease-out !important;
 }
 
-/* Fallback header Spotify uses when it has no dynamic colours (solid inline background-color) */
-.Root__main-view:has(.main-home-content) .T2XRKvkWneSSMSOCEo40 {
+/* Fallback headers that set a solid inline background-color instead */
+[data-testid="overscroll-background"],
+.T2XRKvkWneSSMSOCEo40 {
     background-color: var(--spice-notification) !important;
 }
