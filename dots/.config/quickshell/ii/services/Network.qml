@@ -64,6 +64,7 @@ Singleton {
     }
 
     function rescanWifi(): void {
+        if (rescanProcess.running) return;
         wifiScanning = true;
         rescanProcess.running = true;
     }
@@ -150,6 +151,8 @@ Singleton {
                 getNetworks.running = true;
             }
         }
+        // nmcli prints nothing when no networks are found; don't leave the scan spinner stuck
+        onExited: wifiScanning = false
     }
 
     // Status update

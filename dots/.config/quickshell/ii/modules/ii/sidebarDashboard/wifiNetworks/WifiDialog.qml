@@ -55,6 +55,12 @@ WindowDialog {
             }
         }
 
+        DialogButton {
+            buttonText: Network.wifiScanning ? Translation.tr("Scanning…") : Translation.tr("Rescan")
+            enabled: Network.wifiEnabled && !Network.wifiScanning
+            onClicked: Network.rescanWifi()
+        }
+
         Item {
             Layout.fillWidth: true
         }
