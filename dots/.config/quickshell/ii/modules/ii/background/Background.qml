@@ -154,7 +154,7 @@ Variants {
             }
         }
 
-        property bool mediaModeOpen: mediaModeLoader.active && MprisController.activePlayer
+        property bool mediaModeOpen: (mediaModeLoader.active || MediaModeProcess.shownOn(monitor?.name ?? "")) && MprisController.activePlayer
         onMediaModeOpenChanged: {
             if (!mediaModeOpen && Config.options.appearance.palette.type.startsWith("scheme")) {
                 Wallpapers.apply(Config.options.background.wallpaperPath)
@@ -504,11 +504,22 @@ Variants {
             }
         }
 
+        // Switching to the separate process closes the in-shell one
+        Connections {
+            target: MediaModeProcess
+            function onEnabledChanged() {
+                if (!MediaModeProcess.enabled || !mediaModeLoader.active) return
+                mediaModeLoader.active = false
+                LyricsService.mediaModeOpenCount -= 1
+            }
+        }
+
         GlobalShortcut {
             name: "mediaModeToggle"
             description: "Toggles media mode on press"
 
             onPressed: {
+                if (MediaModeProcess.enabled) return // toggled by MediaModeProcess instead
                 if (!monitor.focused && Config.options.background.mediaMode.togglePerMonitor) return
                 mediaModeLoader.active = !mediaModeLoader.active
                 LyricsService.mediaModeOpenCount += mediaModeLoader.active ? 1 : -1

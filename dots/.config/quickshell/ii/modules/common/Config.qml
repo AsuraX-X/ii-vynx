@@ -200,6 +200,8 @@ Singleton {
                     property string open: "skwd-wall-v2"
                     property string random: "skwd-helm random"
                     property string apply: "skwd-helm apply"
+                    property string pause: "skwd-helm pause" // Freeze animated wallpapers (e.g. under media mode)
+                    property string resume: "skwd-helm resume"
                 }
                 property JsonObject widgets: JsonObject {
                     property JsonObject clock: JsonObject {
@@ -291,6 +293,10 @@ Singleton {
                 }
                 property JsonObject mediaMode: JsonObject {
                     property bool togglePerMonitor: false
+                    // Draw media mode in its own process on the dedicated GPU (NVIDIA/AMD), started on toggle
+                    property bool useDedicatedGpu: false
+                    property bool hideBar: true // Hide the bar while media mode is open
+                    property bool pauseWallpaper: true // Pause an animated external wallpaper while media mode covers it
                     property string backgroundShape: "Square"
                     property bool enableBackgroundAnimation: true // It **may** cause nausea for someone
                     property bool changeShellColor: true // Changes the shell color to the album color

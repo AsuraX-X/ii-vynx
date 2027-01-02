@@ -141,6 +141,42 @@ ContentPage {
         title: Translation.tr("Media mode")
         tooltip: Translation.tr("Toggle the mode with a keybind that executes 'quickshell:mediaModeToggle'\nExample: bindd = Super, Z, Toggle media mode, global, quickshell:mediaModeToggle")
 
+        ConfigSwitch {
+            buttonIcon: "memory"
+            text: Translation.tr("Render on the dedicated GPU")
+            checked: Config.options.background.mediaMode.useDedicatedGpu
+            onCheckedChanged: {
+                Config.options.background.mediaMode.useDedicatedGpu = checked;
+            }
+            StyledToolTip {
+                text: Translation.tr("Runs media mode as a separate process on the NVIDIA/AMD GPU.\nTakes load off the integrated GPU, but opens a second or two slower")
+            }
+        }
+
+        ConfigRow {
+            ConfigSwitch {
+                Layout.fillWidth: true
+                buttonIcon: "toolbar"
+                text: Translation.tr("Hide bar")
+                checked: Config.options.background.mediaMode.hideBar
+                onCheckedChanged: {
+                    Config.options.background.mediaMode.hideBar = checked;
+                }
+            }
+            ConfigSwitch {
+                Layout.fillWidth: true
+                buttonIcon: "pause_circle"
+                text: Translation.tr("Pause wallpaper")
+                checked: Config.options.background.mediaMode.pauseWallpaper
+                onCheckedChanged: {
+                    Config.options.background.mediaMode.pauseWallpaper = checked;
+                }
+                StyledToolTip {
+                    text: Translation.tr("Freezes an animated wallpaper from the external wallpaper engine while media mode covers it")
+                }
+            }
+        }
+
         ConfigRow {
 
             ConfigSwitch {
