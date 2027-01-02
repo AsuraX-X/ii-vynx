@@ -24,6 +24,8 @@ WindowDialog {
             implicitWidth: 36
             implicitHeight: 36
             buttonRadius: Appearance.rounding.full
+            // Centre the arrow over the network list's status icons (check/lock), which sit flush with the content edge
+            Layout.rightMargin: -(implicitWidth - Appearance.font.pixelSize.larger) / 2
             enabled: Network.wifiEnabled && !Network.wifiScanning
             opacity: Network.wifiEnabled ? 1 : 0.4
             downAction: () => Network.rescanWifi()
