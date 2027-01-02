@@ -11,8 +11,43 @@ WindowDialog {
     id: root
     backgroundHeight: 600
 
-    WindowDialogTitle {
-        text: Translation.tr("Connect to Wi-Fi")
+    RowLayout {
+        Layout.fillWidth: true
+
+        WindowDialogTitle {
+            Layout.fillWidth: true
+            text: Translation.tr("Connect to Wi-Fi")
+        }
+
+        RippleButton {
+            id: rescanButton
+            implicitWidth: 36
+            implicitHeight: 36
+            buttonRadius: Appearance.rounding.full
+            enabled: Network.wifiEnabled && !Network.wifiScanning
+            opacity: Network.wifiEnabled ? 1 : 0.4
+            downAction: () => Network.rescanWifi()
+            contentItem: MaterialSymbol {
+                id: rescanIcon
+                text: "refresh"
+                iconSize: Appearance.font.pixelSize.huge
+                horizontalAlignment: Text.AlignHCenter
+                verticalAlignment: Text.AlignVCenter
+                color: Appearance.colors.colOnSurfaceVariant
+
+                RotationAnimation on rotation {
+                    running: Network.wifiScanning
+                    loops: Animation.Infinite
+                    from: 0
+                    to: 360
+                    duration: 1000
+                    onStopped: rescanIcon.rotation = 0
+                }
+            }
+            StyledToolTip {
+                text: Translation.tr("Rescan")
+            }
+        }
     }
     WindowDialogSeparator {
         visible: !Network.wifiScanning
@@ -53,12 +88,6 @@ WindowDialog {
                 Quickshell.execDetached(["bash", "-c", `${Network.ethernet ? Config.options.apps.networkEthernet : Config.options.apps.network}`]);
                 GlobalStates.sidebarRightOpen = false;
             }
-        }
-
-        DialogButton {
-            buttonText: Network.wifiScanning ? Translation.tr("Scanning…") : Translation.tr("Rescan")
-            enabled: Network.wifiEnabled && !Network.wifiScanning
-            onClicked: Network.rescanWifi()
         }
 
         Item {
