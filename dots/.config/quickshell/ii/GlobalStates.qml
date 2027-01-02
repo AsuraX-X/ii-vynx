@@ -14,6 +14,10 @@ Singleton {
     property alias sidebarRightOpen: root.dashboardPanelOpen // Until all sidebars naming is fixed
 
     property bool barOpen: true
+    property bool mediaModeOpen: false // set by MediaModeProcess, in either media mode form
+    // The bar auto-hides (hover or Super reveals it) when configured to, or while media mode is open
+    readonly property bool barAutoHide: (Config.options?.bar.autoHide.enable ?? false)
+        || (mediaModeOpen && (Config.options?.background.mediaMode.hideBar ?? false))
     property bool crosshairOpen: false
     property bool mediaControlsOpen: false
     property bool osdBrightnessOpen: false

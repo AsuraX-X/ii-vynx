@@ -162,6 +162,18 @@ ContentPage {
                 onCheckedChanged: {
                     Config.options.background.mediaMode.hideBar = checked;
                 }
+                StyledToolTip {
+                    text: Translation.tr("Bar and dock stay reachable: hover the screen edge to bring them back")
+                }
+            }
+            ConfigSwitch {
+                Layout.fillWidth: true
+                buttonIcon: "dock_to_bottom"
+                text: Translation.tr("Hide dock")
+                checked: Config.options.background.mediaMode.hideDock
+                onCheckedChanged: {
+                    Config.options.background.mediaMode.hideDock = checked;
+                }
             }
             ConfigSwitch {
                 Layout.fillWidth: true

@@ -80,11 +80,15 @@ Scope {
             property bool positionChanging: false
             readonly property bool readyToReveal: reveal && (dockLoader.item?.ready ?? false)
 
+            // Media mode covers the desktop: stay hidden (even when pinned) unless hovered
+            readonly property bool mediaModeHide: GlobalStates.mediaModeOpen && (Config.options?.background.mediaMode.hideDock ?? false)
+            onMediaModeHideChanged: updateReveal()
+
             function updateReveal() {
-                var shouldReveal = dock.pinned
+                var shouldReveal = (!mediaModeHide && dock.pinned)
                     || (dockMouseArea.containsMouse || graceTimer.running)
                     || (dockLoader.item?.requestDockShow ?? false)
-                    || (Config.options?.dock?.revealOnEmptyWorkspace && workspaceEmpty)
+                    || (!mediaModeHide && Config.options?.dock?.revealOnEmptyWorkspace && workspaceEmpty)
                 if (reveal !== shouldReveal)
                     reveal = shouldReveal
             }
@@ -124,7 +128,7 @@ Scope {
                 right: dock.dockEffectivePosition !== "left"
             }
 
-            exclusiveZone: dock.pinned ? dockThickness : 0
+            exclusiveZone: (dock.pinned && !mediaModeHide) ? dockThickness : 0
             WlrLayershell.namespace: "quickshell:dock"
             WlrLayershell.layer: WlrLayer.Overlay
             color: "transparent"
@@ -187,7 +191,7 @@ Scope {
                 // start the grace timer so the dock stays open for 1 second while
                 // it animates and the user moves the cursor onto it.
                 onContainsMouseChanged: {
-                    if (containsMouse && !dockRoot.reveal && !dock.pinned) {
+                    if (containsMouse && !dockRoot.reveal && (!dock.pinned || dockRoot.mediaModeHide)) {
                         graceTimer.restart()
                     }
                     // Update reveal imperatively to avoid binding loop

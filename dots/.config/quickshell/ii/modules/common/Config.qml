@@ -291,7 +291,8 @@ Singleton {
                     property bool togglePerMonitor: false
                     // Draw media mode in its own process on the dedicated GPU (NVIDIA/AMD), started on toggle
                     property bool useDedicatedGpu: false
-                    property bool hideBar: true // Hide the bar while media mode is open
+                    property bool hideBar: true // Auto-hide the bar while media mode is open (hover reveals it)
+                    property bool hideDock: true // Auto-hide the dock while media mode is open (hover reveals it)
                     property bool pauseWallpaper: true // Pause an animated external wallpaper while media mode covers it
                     property string backgroundShape: "Square"
                     property bool enableBackgroundAnimation: true // It **may** cause nausea for someone

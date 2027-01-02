@@ -11,7 +11,8 @@ import qs.modules.common
  * Runs media mode as a separate Quickshell process (mediamode.qml) so it can render
  * on the dedicated GPU instead of the one drawing the rest of the shell.
  * Used when Config.options.background.mediaMode.useDedicatedGpu is on.
- * Also hides the bar and pauses the wallpaper while media mode (either form) is open.
+ * Also publishes GlobalStates.mediaModeOpen (the bar and dock auto-hide from it) and
+ * pauses the wallpaper while media mode, in either form, is open.
  */
 Singleton {
     id: root
@@ -68,25 +69,19 @@ Singleton {
 
     // Open in either form: this process, or the in-shell one (counted per monitor by LyricsService)
     readonly property bool anyOpen: root.running || LyricsService.mediaModeOpenCount > 0
-    property bool hidBar: false
     property bool pausedWallpaper: false
 
     onAnyOpenChanged: {
         const opts = Config.options.background;
+        GlobalStates.mediaModeOpen = anyOpen; // the bar and dock hide themselves from this
         if (anyOpen) {
-            if (opts.mediaMode.hideBar && GlobalStates.barOpen) {
-                GlobalStates.barOpen = false;
-                root.hidBar = true;
-            }
             if (opts.mediaMode.pauseWallpaper && opts.externalWallpaper && opts.externalWallpaperCommands.pause.length > 0) {
                 Quickshell.execDetached(["bash", "-c", opts.externalWallpaperCommands.pause]);
                 root.pausedWallpaper = true;
             }
             return;
         }
-        if (root.hidBar) GlobalStates.barOpen = true;
         if (root.pausedWallpaper) Quickshell.execDetached(["bash", "-c", opts.externalWallpaperCommands.resume]);
-        root.hidBar = false;
         root.pausedWallpaper = false;
     }
 }
