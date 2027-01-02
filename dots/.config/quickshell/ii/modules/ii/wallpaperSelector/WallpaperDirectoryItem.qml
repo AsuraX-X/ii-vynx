@@ -18,8 +18,7 @@ MouseArea {
         const path = fileModelData.fileName.toLowerCase();
         return path.endsWith('.mp4') || path.endsWith('.webm') || path.endsWith('.mkv') || path.endsWith('.avi') || path.endsWith('.mov') || path.endsWith('.m4v') || path.endsWith('.ogv');
     }
-    property bool isApi: fileModelData.isApi || false
-    property bool useThumbnail: (Images.isValidImageByName(fileModelData.fileName) || root.isVideo) && !root.isApi
+    property bool useThumbnail: (Images.isValidImageByName(fileModelData.fileName) || root.isVideo)
     property bool showLoadingIndicator: false
 
     property alias colBackground: background.color
@@ -31,7 +30,6 @@ MouseArea {
     padding: Appearance.sizes.wallpaperSelectorItemPadding
 
     signal activated
-    signal searchSimilarRequested(string filePath, string wallhavenId)
     signal moreOptionsRequested(var modelData)
 
     hoverEnabled: true
@@ -44,14 +42,6 @@ MouseArea {
         }
     }
     
-
-    function getWallhavenId(url) {
-        const urlStr = url.toString();
-        const fileName = urlStr.split('/').pop();
-        const fileNameWithoutExt = fileName.split('.')[0];
-        const match = fileNameWithoutExt.match(/^wallhaven-([a-zA-Z0-9]{6})$/i);
-        return match ? match[1] : null;
-    }
 
     Rectangle {
         id: background
@@ -159,32 +149,10 @@ MouseArea {
 
                 Loader {
                     id: iconLoader
-                    active: !root.useThumbnail && !root.isApi && root.shouldLoad
+                    active: !root.useThumbnail && root.shouldLoad
                     anchors.fill: parent
                     sourceComponent: DirectoryIcon {
                         fileModelData: root.fileModelData
-                    }
-                }
-
-                Loader {
-                    id: apiImageLoader
-                    active: root.isApi && root.shouldLoad
-                    anchors.fill: parent
-                    sourceComponent: StyledImage {
-                        source: fileModelData.filePath
-                        fillMode: Image.PreserveAspectCrop
-                        clip: true
-                        sourceSize.width: wallpaperItemColumnLayout.width
-                        sourceSize.height: wallpaperItemColumnLayout.height - wallpaperItemColumnLayout.spacing - wallpaperItemName.height
-
-                        layer.enabled: true
-                        layer.effect: OpacityMask {
-                            maskSource: Rectangle {
-                                width: apiImageLoader.width
-                                height: apiImageLoader.height
-                                radius: Appearance.rounding.small
-                            }
-                        }
                     }
                 }
             }

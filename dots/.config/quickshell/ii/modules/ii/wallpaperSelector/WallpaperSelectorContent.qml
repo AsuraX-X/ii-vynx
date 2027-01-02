@@ -17,7 +17,6 @@ MouseArea {
     property real previewCellAspectRatio: 4 / 3
     property bool useDarkMode: Appearance.m3colors.darkmode
     property bool favMode: false
-    property bool browserMode: false
 
     property var moreOptionsModelData: null
     property string filterText: extraOptions.text
@@ -26,26 +25,6 @@ MouseArea {
     property real colorCacheProgress: 0
     property bool isColorFiltering: false
 
-    property var apiImages: {
-        let allImages = [];
-        for (let i = 0; i < ExtensionServices.get("vynx-wallpaper-browser", "wallpaperBrowserService").responses.length; i++) {
-            let resp = ExtensionServices.get("vynx-wallpaper-browser", "wallpaperBrowserService").responses[i];
-            if (resp.images) {
-                for (let j = 0; j < resp.images.length; j++) {
-                    let img = resp.images[j];
-                    allImages.push({
-                        filePath: img.preview_url,
-                        fileUrl: img.file_url,
-                        fileName: "wallhaven-" + img.id || "image",
-                        fileIsDir: false,
-                        isApi: true,
-                        imageData: img
-                    });
-                }
-            }
-        }
-        return allImages;
-    }
 
     function updateThumbnails() {
         const totalImageMargin = (Appearance.sizes.wallpaperSelectorItemMargins + Appearance.sizes.wallpaperSelectorItemPadding) * 2;
@@ -59,7 +38,6 @@ MouseArea {
         function onDirectoryChanged() {
             // we need a better way instead of these 'mode' properties
             wallpaperSelectorContent.favMode = false;
-            wallpaperSelectorContent.browserMode = false;
             wallpaperSelectorContent.updateThumbnails()
         }
     }
@@ -197,26 +175,10 @@ MouseArea {
         if (filePath && filePath.length > 0) {
             Wallpapers.select(filePath, wallpaperSelectorContent.useDarkMode);
             filterText = "";
-            wallpaperSelectorContent.browserMode = false;
         }
     }
 
-    function getWallhavenId(url) {
-        if (!url) return null
-        const urlStr = url.toString();
-        const fileName = urlStr.split('/').pop();
-        const fileNameWithoutExt = fileName.split('.')[0];
-        const match = fileNameWithoutExt.match(/^wallhaven-([a-zA-Z0-9]{6})$/i);
-        return match ? match[1] : null;
-    }
     
-    function searchForSimilarImages(id) {
-        ExtensionServices.get("vynx-wallpaper-browser", "wallpaperBrowserService").clearResponses();
-        ExtensionServices.get("vynx-wallpaper-browser", "wallpaperBrowserService").moreLikeThisPicture(id, 1);
-        wallpaperSelectorContent.browserMode = true;
-        wallpaperSelectorContent.favMode = false;
-        filterText = "";
-    }
 
     function toggleFavourite(path) {
         const favs = Array.from(Persistent.states.wallpaper.favourites);
@@ -371,8 +333,7 @@ MouseArea {
                                         let item = model[i];
                                         let isToggled = false;
                                         if (item.path === "FAVOURITES_MODE") isToggled = wallpaperSelectorContent.favMode;
-                                        else if (item.path === "BROWSER_MODE") isToggled = wallpaperSelectorContent.browserMode;
-                                        else isToggled = !wallpaperSelectorContent.favMode && !wallpaperSelectorContent.browserMode && Wallpapers.directory === Qt.resolvedUrl(item.path);
+                                        else isToggled = !wallpaperSelectorContent.favMode && Wallpapers.directory === Qt.resolvedUrl(item.path);
                                         
                                         if (isToggled) return i;
                                     }
@@ -387,7 +348,6 @@ MouseArea {
                                         { icon: "download", name: Translation.tr("Downloads"), path: Directories.downloads }, 
                                         { icon: "image", name: Translation.tr("Pictures"), path: Directories.pictures }, 
                                         { icon: "movie", name: Translation.tr("Videos"), path: Directories.videos }, 
-                                        ...(ExtensionManager.installedExtensions["vynx-wallpaper-browser"] ? [{ icon: "public", name: Translation.tr("Browser"), path: "BROWSER_MODE" }] : []),
                                         { icon: "favorite", name: Translation.tr("Favourites"), path: "FAVOURITES_MODE" }, 
                                         { icon: "", name: "---", path: "INTENTIONALLY_INVALID_DIR" }, 
                                         ...Config.options.wallpaperSelector.directories,
@@ -411,14 +371,9 @@ MouseArea {
                                         onClicked: {
                                             if (quickDirButton.modelData.path === "FAVOURITES_MODE") {
                                                 wallpaperSelectorContent.favMode = true;
-                                                wallpaperSelectorContent.browserMode = false;
                                                 wallpaperSelectorContent.refreshFavourites();
-                                            } else if (quickDirButton.modelData.path === "BROWSER_MODE") {
-                                                wallpaperSelectorContent.favMode = false;
-                                                wallpaperSelectorContent.browserMode = true;
                                             } else {
                                                 wallpaperSelectorContent.favMode = false;
-                                                wallpaperSelectorContent.browserMode = false;
                                                 Wallpapers.setDirectory(quickDirButton.modelData.path)
                                             }
                                             wallpaperSelectorContent.moreOptionsModelData = null
@@ -443,7 +398,7 @@ MouseArea {
                     Layout.fillWidth: true
                     Layout.fillHeight: false
                     directory: Wallpapers.effectiveDirectory
-                    visible: !wallpaperSelectorContent.favMode && !wallpaperSelectorContent.browserMode
+                    visible: !wallpaperSelectorContent.favMode
                     onNavigateToDirectory: path => {
                         Wallpapers.setDirectory(path.length == 0 ? "/" : path);
                     }
@@ -451,7 +406,7 @@ MouseArea {
                 }
 
                 Rectangle {
-                    visible: wallpaperSelectorContent.favMode || wallpaperSelectorContent.browserMode
+                    visible: wallpaperSelectorContent.favMode
                     Layout.margins: 4
                     Layout.fillWidth: true
                     implicitHeight: addressBar.implicitHeight
@@ -465,27 +420,12 @@ MouseArea {
                         anchors.leftMargin: 14
                         
                         MaterialSymbol {
-                            text: wallpaperSelectorContent.browserMode ? "public" : "favorite"
+                            text: "favorite"
                             color: Appearance.colors.colPrimary
                             iconSize: Appearance.font.pixelSize.larger
                         }
                         ConfigSelectionArray {
-                            options: {
-                                let items = [{ displayName: wallpaperSelectorContent.browserMode ? Translation.tr("Wallpaper Browser") : Translation.tr("Favourites"), isRoot: true }];
-                                if (wallpaperSelectorContent.browserMode) {
-                                    const tags = ExtensionServices.get("vynx-wallpaper-browser", "wallpaperBrowserService").currentSearchTags;
-                                    for (let i = 0; i < tags.length; i++) {
-                                        items.push({ displayName: tags[i], value: tags[i] });
-                                    }
-                                }
-                                return items;
-                            }
-                            onSelected: newValue => {
-                                if (!newValue) return;
-                                wallpaperSelectorContent.moreOptionsModelData = null
-                                ExtensionServices.get("vynx-wallpaper-browser", "wallpaperBrowserService").clearResponses();
-                                ExtensionServices.get("vynx-wallpaper-browser", "wallpaperBrowserService").makeRequest([newValue], 20, 1);
-                            }
+                            options: [{ displayName: Translation.tr("Favourites"), isRoot: true }]
                         }
                     }
                     
@@ -498,7 +438,7 @@ MouseArea {
 
                     StyledIndeterminateProgressBar {
                         id: indeterminateProgressBar
-                        visible: (Wallpapers.thumbnailGenerationRunning && value == 0) || (wallpaperSelectorContent.browserMode && ExtensionServices.get("vynx-wallpaper-browser", "wallpaperBrowserService").runningRequests > 0) || (wallpaperSelectorContent.colorCacheProgress === 0 && colorCacheProc.running) || wallpaperSelectorContent.isColorFiltering
+                        visible: (Wallpapers.thumbnailGenerationRunning && value == 0) || (wallpaperSelectorContent.colorCacheProgress === 0 && colorCacheProc.running) || wallpaperSelectorContent.isColorFiltering
                         anchors {
                             bottom: parent.top
                             left: parent.left
@@ -522,16 +462,8 @@ MouseArea {
 
                     StyledText {
                         id: statusText
-                        visible: (wallpaperSelectorContent.favMode && grid.model.count === 0) || (wallpaperSelectorContent.browserMode && grid.model.length === 0)
-                        text: {
-                            if (wallpaperSelectorContent.browserMode) {
-                                if (ExtensionServices.get("vynx-wallpaper-browser", "wallpaperBrowserService")?.runningRequests > 0) {
-                                    return Translation.tr("Searching...");
-                                }
-                                return Translation.tr("Search wallpapers with the bottom serch bar.");
-                            }
-                            return Translation.tr("No favourites yet. Click the heart icon on any wallpaper to add it to favourites.");
-                        }
+                        visible: (wallpaperSelectorContent.favMode && grid.model.count === 0)
+                        text: Translation.tr("No favourites yet. Click the heart icon on any wallpaper to add it to favourites.")
                         anchors.centerIn: parent
 
                         font.family: Appearance.font.family.reading
@@ -566,7 +498,7 @@ MouseArea {
                         }
 
                         function activateCurrent() {
-                            const item = wallpaperSelectorContent.browserMode ? grid.model[currentIndex] : grid.model.get(currentIndex)
+                            const item = grid.model.get(currentIndex)
                             wallpaperSelectorContent.selectWallpaperPath(item.actualPath || item.filePath);
                         }
 
@@ -583,7 +515,7 @@ MouseArea {
                             }
                         }
 
-                        model: wallpaperSelectorContent.browserMode ? wallpaperSelectorContent.apiImages : (wallpaperSelectorContent.favMode ? favouritesModel : (wallpaperSelectorContent.activeColorFilter ? colorFilteredModel : Wallpapers.folderModel))
+                        model: wallpaperSelectorContent.favMode ? favouritesModel : (wallpaperSelectorContent.activeColorFilter ? colorFilteredModel : Wallpapers.folderModel)
                         onModelChanged: currentIndex = 0
                         delegate: WallpaperDirectoryItem {
                             required property var modelData
@@ -603,9 +535,6 @@ MouseArea {
                                 wallpaperSelectorContent.selectWallpaperPath(fileModelData.actualPath || fileModelData.filePath);
                             }
 
-                            onSearchSimilarRequested: (path, id) => {
-                                wallpaperSelectorContent.searchForSimilarImages(id)
-                            }
                             onMoreOptionsRequested: (modelData) => {
                                 //console.log("[Wallpaper Selector] More options requested:")
                                 wallpaperSelectorContent.moreOptionsModelData = modelData

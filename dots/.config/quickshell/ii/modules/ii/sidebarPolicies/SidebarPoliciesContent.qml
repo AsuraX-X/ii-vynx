@@ -20,52 +20,15 @@ Item {
     property bool _sidebarExtended: scopeRoot.extend
     property int _maxTextTabs: _sidebarExtended ? 4 : 3
 
-    property var extensionPages: ExtensionManager.ready
-        ? ExtensionManager.getContributionPoint("sidebarLeftPages") : []
-
-    Connections {
-        target: ExtensionManager
-        function onRefreshExtensions() { root.extensionPages = ExtensionManager.getContributionPoint("sidebarLeftPages") }
-        function onExtensionInstalled() { root.extensionPages = ExtensionManager.getContributionPoint("sidebarLeftPages") }
-        function onExtensionRemoved() { root.extensionPages = ExtensionManager.getContributionPoint("sidebarLeftPages") }
-        function onExtensionToggled() { root.extensionPages = ExtensionManager.getContributionPoint("sidebarLeftPages") }
-    }
-
     property var tabButtonList: [  
         ...(root.aiChatEnabled ? [{"icon": "neurology", "name": Translation.tr("Intelligence")}] : []),  
         ...(root.translatorEnabled ? [{"icon": "translate", "name": Translation.tr("Translator")}] : []), 
-        ...((root.animeEnabled && !root.animeCloset) ? [{"icon": "bookmark_heart", "name": Translation.tr("Anime")}] : []),
-        ...root.extensionPages.map(p => ({icon: p.icon, name: p.title}))
+        ...((root.animeEnabled && !root.animeCloset) ? [{"icon": "bookmark_heart", "name": Translation.tr("Anime")}] : [])
     ]
     property int tabCount: swipeView.count
 
     function focusActiveItem() {
         swipeView.currentItem.forceActiveFocus()
-    }
-
-    function createExtensionPage(page) {
-        let loader = Qt.createQmlObject('import QtQuick; Loader { active: true }', swipeView)
-        loader.source = "file://" + page.fullPath + "?_t=" + Date.now()
-        let setExtId = () => {
-            if (loader.item) {
-                if ("extensionId" in loader.item) {
-                    loader.item.extensionId = page.extensionId
-                } else {
-                    Object.defineProperty(loader.item, "extensionId", {
-                        value: page.extensionId,
-                        writable: true,
-                        configurable: true,
-                        enumerable: true
-                    })
-                }
-            }
-        }
-        if (loader.status === Loader.Ready) {
-            setExtId()
-        } else {
-            loader.loaded.connect(setExtId)
-        }
-        return loader
     }
 
     Keys.onPressed: (event) => {
@@ -132,8 +95,7 @@ Item {
                     ...(root.aiChatEnabled ? [aiChat.createObject()] : []),
                     ...(root.translatorEnabled ? [translator.createObject()] : []),
                     ...((root.tabButtonList.length === 0 || (!root.aiChatEnabled && !root.translatorEnabled && root.animeCloset)) ? [placeholder.createObject()] : []),
-                    ...(root.animeEnabled ? [anime.createObject()] : []),
-                    ...root.extensionPages.map(p => root.createExtensionPage(p)).filter(item => item)
+                    ...(root.animeEnabled ? [anime.createObject()] : [])
                 ]
             }
         }

@@ -63,15 +63,6 @@ You can update your setup using one of these three methods:
 
 
 <div align="center">
-    <h2> extensions </h2>
-</div>
-
-
-You can now develop or install extensions for your shell! Check **Settings > Extensions**.
-
-If you want to build your own, check out (or feed your AI with) [EXTENSIONS.md](https://github.com/vaguesyntax/ii-vynx/blob/main/.github/EXTENSIONS.md) for a complete guide.
-
-<div align="center">
     <h2> credits </h2>
 </div>
 

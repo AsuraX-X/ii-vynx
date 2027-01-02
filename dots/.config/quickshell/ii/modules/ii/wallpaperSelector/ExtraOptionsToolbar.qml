@@ -31,12 +31,7 @@ Toolbar {
     IconToolbarButton {
         implicitWidth: height
             onClicked: {
-                if (wallpaperSelectorContent.browserMode) {
-                    if (wallpaperSelectorContent.apiImages.length > 0) {
-                        const randomImg = wallpaperSelectorContent.apiImages[Math.floor(Math.random() * wallpaperSelectorContent.apiImages.length)];
-                        wallpaperSelectorContent.selectWallpaperPath(randomImg.actualPath || randomImg.filePath);
-                    }
-                } else if (wallpaperSelectorContent.favMode) {
+                if (wallpaperSelectorContent.favMode) {
                     const favs = Persistent.states.wallpaper.favourites;
                     if (favs.length > 0) {
                         const randomPath = favs[Math.floor(Math.random() * favs.length)];
@@ -79,10 +74,7 @@ Toolbar {
 
     ToolbarTextField {
         id: filterField
-        placeholderText: {
-            if (wallpaperSelectorContent.browserMode) return Translation.tr("Search API (e.g. nature, city)");
-            return focus ? Translation.tr("Search wallpapers") : Translation.tr("Hit \"/\" to search")
-        }
+        placeholderText: focus ? Translation.tr("Search wallpapers") : Translation.tr("Hit \"/\" to search")
 
         // Style
         clip: true
@@ -90,23 +82,9 @@ Toolbar {
 
         // Search
         onTextChanged: {
-            if (!wallpaperSelectorContent.browserMode) {
-                Wallpapers.searchQuery = text;
-                if (wallpaperSelectorContent.favMode) {
-                    wallpaperSelectorContent.refreshFavourites();
-                }
-            }
-        }
-
-        onAccepted: {
-            if (wallpaperSelectorContent.browserMode && text.trim().length > 0) {
-                const newTags = text.trim().split(/\s+/);
-                const allTags = [...newTags];
-                wallpaperSelectorContent.moreOptionsModelData = null
-                ExtensionServices.get("vynx-wallpaper-browser", "wallpaperBrowserService").clearResponses();
-                ExtensionServices.get("vynx-wallpaper-browser", "wallpaperBrowserService").makeRequest(allTags, 20, 1);
-                grid.currentIndex = 0;
-                text = "";
+            Wallpapers.searchQuery = text;
+            if (wallpaperSelectorContent.favMode) {
+                wallpaperSelectorContent.refreshFavourites();
             }
         }
 

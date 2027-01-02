@@ -88,10 +88,6 @@ Singleton {
                 property int translator: 0 // 0: No | 1: Yes
             }
 
-            property JsonObject extensions: JsonObject {
-                property bool enable: true
-            }
-
             property JsonObject localsend: JsonObject {
                 property bool autoStart: true
                 property string downloadPath: Directories.localSendDownloadPath.replace("file://", "")
